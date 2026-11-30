@@ -1,0 +1,3 @@
+30 novembre 2026 — Swift 6.2, Linux
+6 test XCTest del core: superati, 0 errori.
+Non è una compilazione dell’app con l’SDK iOS.

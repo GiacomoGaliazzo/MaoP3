@@ -1,0 +1,9 @@
+{
+  "name": "MaoP3",
+  "version": "1.1.0",
+  "android_version_code": 2,
+  "android_application_id": "it.paolo.mp3semplice",
+  "ios_bundle_id": "it.paolo.maop3",
+  "ios_build_number": 2,
+  "ios_minimum": "26.0"
+}
