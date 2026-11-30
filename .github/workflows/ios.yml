@@ -1,0 +1,77 @@
+name: iOS 26 build
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'simulator/unsigned-device compile without Apple secrets; ipa requires signing'
+        type: choice
+        options: [simulator, unsigned-device, ipa]
+        default: simulator
+      bundle_id:
+        description: 'Your registered Bundle ID for a signed IPA'
+        default: 'it.paolo.maop3'
+        required: true
+      team_id:
+        description: 'Apple Developer Team ID (10 characters; needed for ipa)'
+        default: ''
+      export_method:
+        type: choice
+        options: [app-store-connect, release-testing, debugging]
+        default: app-store-connect
+      upload_testflight:
+        description: 'Explicitly upload the signed app to your TestFlight account'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Core tests
+        run: swift test --package-path ios
+      - name: Install Apple signing inputs
+        if: inputs.mode == 'ipa'
+        env:
+          MAOP3_APPLE_CERTIFICATE_B64: ${{ secrets.MAOP3_APPLE_CERTIFICATE_B64 }}
+          MAOP3_APPLE_CERTIFICATE_PASSWORD: ${{ secrets.MAOP3_APPLE_CERTIFICATE_PASSWORD }}
+          MAOP3_APPLE_PROFILE_B64: ${{ secrets.MAOP3_APPLE_PROFILE_B64 }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+          TEAM_ID: ${{ inputs.team_id }}
+          EXPORT_METHOD: ${{ inputs.export_method }}
+        run: python3 scripts/ios_signing.py install --bundle-id "$BUNDLE_ID" --team-id "$TEAM_ID" --method "$EXPORT_METHOD"
+      - name: Build with Xcode 26 or newer
+        env:
+          MODE: ${{ inputs.mode }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+          TEAM_ID: ${{ inputs.team_id }}
+          EXPORT_METHOD: ${{ inputs.export_method }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: python3 scripts/build_ios.py --mode "$MODE" --bundle-id "$BUNDLE_ID" --team-id "$TEAM_ID" --export-method "$EXPORT_METHOD" --build-number "$BUILD_NUMBER"
+      - name: Upload compiled artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: MaoP3-iOS-${{ inputs.mode }}
+          path: |
+            dist/ios/MaoP3_*.zip
+            dist/ios/Export/*.ipa
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload to TestFlight when explicitly selected
+        if: inputs.mode == 'ipa' && inputs.upload_testflight && inputs.export_method == 'app-store-connect'
+        uses: apple-actions/upload-testflight-build@v5
+        with:
+          app-path: dist/ios/Export/MaoP3.ipa
+          issuer-id: ${{ vars.APPSTORE_ISSUER_ID }}
+          api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          wait-for-processing: 'false'
+          uses-non-exempt-encryption: 'false'
+      - name: Remove signing material
+        if: always()
+        run: python3 scripts/ios_signing.py cleanup
