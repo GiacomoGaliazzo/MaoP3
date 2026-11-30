@@ -70,11 +70,11 @@ non richiede di scaricare Gradle o configurare un progetto nell'editor Android S
 Puoi estrarre il pacchetto pubblico oppure clonare il repository:
 
 ```powershell
-git clone https://github.com/PROPRIETARIO/MaoP3.git
+git clone https://github.com/GiacomoGaliazzo/MaoP3.git
 Set-Location .\MaoP3
 ```
 
-Sostituisci `PROPRIETARIO` con l'account che ospita il repository. Se hai estratto
+Se hai estratto
 lo ZIP, entra invece nella cartella che contiene `README.md` e `version.json`.
 Per esempio:
 
