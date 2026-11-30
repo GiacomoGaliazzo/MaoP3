@@ -1,6 +1,6 @@
 # MaoP3
 
-Un lettore MP3 locale con il gatto soriano dagli occhi verdi: cartelle, playlist e preferiti.
+Un lettore MP3 locale preferito dai gatti soriani dagli occhi verdi: cartelle, playlist e preferiti.
 
 ![Icona MaoP3](assets/MaoP3_Gatto.png)
 
